@@ -1,97 +1,68 @@
-"""
-Minimisasi Waktu di dalam Sistem — Algoritma Greedy
-====================================================
-Mata kuliah : Strategi Algoritma (IF2211) — Rinaldi Munir, ITB
-Topik        : Greedy
-
-Masalah (penjadwalan pelanggan / optimal storage on tapes):
-    Ada n pelanggan, pelanggan ke-i membutuhkan waktu pelayanan t[i].
-    Hanya ada satu pelayan, jadi pelanggan dilayani satu per satu.
-    Waktu di dalam sistem untuk seorang pelanggan = waktu tunggu +
-    waktu pelayanannya sendiri. Total waktu di dalam sistem T adalah
-    jumlah waktu di dalam sistem semua pelanggan.
-
-    Bila urutan pelayanannya p1, p2, ..., pn, maka
-        T = t[p1] + (t[p1] + t[p2]) + ... + (t[p1] + ... + t[pn]).
-
-Strategi greedy (optimal):
-    Layani pelanggan dengan waktu pelayanan TERKECIL dulu
-    (urutkan t menaik). Intuisi: pelanggan yang cepat selesai
-    tidak boleh "menahan" banyak pelanggan lain di belakangnya;
-    pelanggan yang lama pelayanannya ditaruh paling akhir karena
-    ia hanya menahan dirinya sendiri.
-
-Kompleksitas waktu:
-    O(n log n), didominasi pengurutan waktu pelayanan.
-
-Kapan greedy optimal / tidak optimal:
-    - OPTIMAL untuk masalah ini: pengurutan menaik selalu
-      meminimumkan T (dapat dibuktikan dengan argumen pertukaran:
-      menukar dua pelanggan yang berurutan dan berurutan-turun
-      selalu memperkecil T).
-
-Hanya memakai Python standard library.
-"""
+# Minimisasi Waktu di dalam Sistem (Greedy)
+# T = jumlah waktu pelanggan di dalam sistem = (S1) + (S1+S2) + ...
+# Strategi greedy: layani pelanggan dengan waktu pelayanan
+# terkecil dulu (Shortest Processing Time). Strategi ini OPTIMAL
+# (terbukti dengan exhaustive search di bawah).
+# Kompleksitas: O(n log n) karena pengurutan.
 
 from itertools import permutations
 
+print("=== Minimisasi Waktu di dalam Sistem — Greedy ===\n")
 
-def total_waktu(urutan, waktu):
-    """Menghitung total waktu di dalam sistem T untuk suatu urutan.
+# t[i] = waktu pelayanan pelanggan ke-(i+1)
+t = [5, 10, 3]
 
-    Parameter:
-        urutan : list[int] — indeks pelanggan sesuai urutan pelayanan.
-        waktu  : list — waktu pelayanan tiap pelanggan.
+teks_waktu = ""
+for i in range(len(t)):
+    if i > 0:
+        teks_waktu = teks_waktu + ", "
+    teks_waktu = teks_waktu + "pelanggan " + str(i + 1) + " = " + str(t[i])
+print("Waktu pelayanan: " + teks_waktu)
 
-    Mengembalikan total T.
-    """
+# Strategi greedy: urutkan pelanggan dari waktu pelayanan terkecil
+pasangan = []
+for i in range(len(t)):
+    pasangan.append([t[i], i + 1])
+pasangan.sort()
+urutan_greedy = []
+for waktu, nomor in pasangan:
+    urutan_greedy.append(nomor)
+
+# Hitung T untuk urutan greedy
+kumulatif = 0
+rincian = []
+total = 0
+for nomor in urutan_greedy:
+    kumulatif = kumulatif + t[nomor - 1]
+    rincian.append(str(kumulatif))
+    total = total + kumulatif
+
+print("\nStrategi greedy (waktu pelayanan terkecil dulu):")
+print("  Urutan pelayanan : " + str(urutan_greedy))
+print("  T = " + " + ".join(rincian) + " = " + str(total))
+print("  -> T = " + str(total) + " (optimal)")
+
+# Bukti dengan exhaustive search: coba semua permutasi
+hasil_permutasi = []
+for perm in permutations(range(len(t))):
     kumulatif = 0
-    total = 0
-    for i in urutan:
-        kumulatif += waktu[i]
-        total += kumulatif
-    return total
+    nilai_t = 0
+    for idx in perm:
+        kumulatif = kumulatif + t[idx]
+        nilai_t = nilai_t + kumulatif
+    urutan = []
+    for idx in perm:
+        urutan.append(idx + 1)
+    hasil_permutasi.append([nilai_t, urutan])
+hasil_permutasi.sort()
 
+print("\nSemua permutasi beserta nilai T-nya:")
+for nilai, urutan in hasil_permutasi:
+    tanda = ""
+    if nilai == total:
+        tanda = "  <-- minimum (greedy)"
+    print("  Urutan " + str(urutan) + ": T = " + str(nilai) + tanda)
 
-def jadwal_greedy(waktu):
-    """Menjadwalkan pelanggan secara greedy: waktu pelayanan terkecil
-    dulu. Mengembalikan (urutan_indeks, T)."""
-    urutan = sorted(range(len(waktu)), key=lambda i: waktu[i])
-    return urutan, total_waktu(urutan, waktu)
-
-
-if __name__ == "__main__":
-    print("=== Minimisasi Waktu di dalam Sistem — Greedy ===\n")
-
-    # Demo dari slide: t = [5, 10, 3] untuk pelanggan 1, 2, 3.
-    t = [5, 10, 3]
-    print(f"Waktu pelayanan: pelanggan 1 = {t[0]}, pelanggan 2 = {t[1]}, "
-          f"pelanggan 3 = {t[2]}\n")
-
-    urutan, total = jadwal_greedy(t)
-    # Tampilkan nomor pelanggan (1-based).
-    urutan_pelanggan = [i + 1 for i in urutan]
-    print("Strategi greedy (waktu pelayanan terkecil dulu):")
-    print(f"  Urutan pelayanan : {urutan_pelanggan}")
-    # Uraian perhitungan T.
-    kumulatif = 0
-    rincian = []
-    for i in urutan:
-        kumulatif += t[i]
-        rincian.append(str(kumulatif))
-    print(f"  T = {' + '.join(rincian)} = {total}")
-    print(f"  -> T = {total} (optimal)")
-
-    # Bukti dengan enumerasi semua permutasi.
-    print("\nSemua permutasi beserta nilai T-nya:")
-    hasil_permutasi = []
-    for perm in permutations(range(len(t))):
-        nilai_t = total_waktu(list(perm), t)
-        hasil_permutasi.append((nilai_t, [i + 1 for i in perm]))
-    hasil_permutasi.sort()
-    for nilai_t, perm in hasil_permutasi:
-        tanda = "  <-- minimum (greedy)" if nilai_t == total else ""
-        print(f"  Urutan {perm}: T = {nilai_t}{tanda}")
-    print(f"\nNilai T minimum dari semua permutasi = "
-          f"{min(n for n, _ in hasil_permutasi)}")
-    print("Terbukti: greedy (urut menaik) menghasilkan T minimum.")
+print()
+print("Nilai T minimum dari semua permutasi = " + str(hasil_permutasi[0][0]))
+print("Terbukti: greedy (urut menaik) menghasilkan T minimum.")

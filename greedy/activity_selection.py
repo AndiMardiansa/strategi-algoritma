@@ -1,127 +1,112 @@
-"""
-Activity Selection — Algoritma Greedy
-=====================================
-Mata kuliah : Strategi Algoritma (IF2211) — Rinaldi Munir, ITB
-Topik        : Greedy
+# Activity Selection / Pemilihan Aktivitas (Greedy)
+# Ide: urutkan aktivitas berdasarkan waktu selesai paling awal,
+# lalu ambil aktivitas yang tidak bertabrakan dengan yang sudah
+# terpilih. Strategi ini OPTIMAL (terbukti di slide).
+# Strategi lain (durasi tersingkat) TIDAK dijamin optimal.
+# Kompleksitas: O(n log n) karena pengurutan.
 
-Masalah: diberikan n aktivitas, masing-masing dengan waktu mulai s
-dan waktu selesai f. Pilih himpunan aktivitas sebanyak-banyaknya
-sedemikian sehingga tidak ada dua aktivitas yang tumpang tindih
-(saling lepas).
+print("=== Activity Selection — Greedy ===\n")
 
-Strategi greedy (yang terbukti optimal):
-    Urutkan aktivitas berdasarkan waktu selesai menaik, lalu pilih
-    aktivitas bila waktu mulainya >= waktu selesai aktivitas terakhir
-    yang sudah dipilih.
+# Aktivitas sebagai (nama, mulai, selesai)
+aktivitas = [
+    (1, 1, 4),
+    (2, 3, 5),
+    (3, 4, 6),
+    (4, 5, 7),
+    (5, 3, 8),
+    (6, 7, 9),
+    (7, 10, 11),
+    (8, 8, 12),
+    (9, 8, 13),
+    (10, 2, 14),
+    (11, 13, 15),
+]
 
-    Intuisi: aktivitas yang paling cepat selesai menyisakan waktu
-    paling banyak untuk aktivitas-aktivitas berikutnya.
+print("Aktivitas (nama, mulai, selesai):")
+for a in aktivitas:
+    print("  " + str(a))
 
-Kompleksitas waktu:
-    O(n log n), didominasi pengurutan berdasarkan waktu selesai.
+# Strategi 1: urutkan berdasarkan waktu selesai paling awal
+terurut = []
+for a in aktivitas:
+    terurut.append(a)
+for i in range(len(terurut)):
+    for j in range(i + 1, len(terurut)):
+        if terurut[j][2] < terurut[i][2]:
+            temp = terurut[i]
+            terurut[i] = terurut[j]
+            terurut[j] = temp
 
-Kapan greedy optimal / tidak optimal:
-    - OPTIMAL untuk strategi "waktu selesai paling awal" di atas.
-      Ini adalah salah satu contoh klasik greedy yang selalu optimal
-      (dapat dibuktikan dengan argumen pertukaran/exchange argument).
-    - TIDAK SELALU OPTIMAL untuk strategi lain, misalnya "durasi
-      tersingkat dulu" (lihat fungsi activity_selection_durasi_
-      tersingkat): pada contoh slide strategi ini memang masih
-      menghasilkan 5 aktivitas, tetapi secara umum ia dapat gagal
-      menghasilkan himpunan maksimum.
+terpilih1 = []
+selesai_terakhir = 0
+for a in terurut:
+    if a[1] >= selesai_terakhir:
+        terpilih1.append(a)
+        selesai_terakhir = a[2]
 
-Hanya memakai Python standard library.
-"""
+nama_terpilih = []
+for a in terpilih1:
+    nama_terpilih.append(a[0])
+teks_nama = ""
+for i in range(len(nama_terpilih)):
+    if i > 0:
+        teks_nama = teks_nama + ", "
+    teks_nama = teks_nama + str(nama_terpilih[i])
 
+print("\nStrategi 1 — waktu selesai paling awal (OPTIMAL):")
+print("  Terpilih: " + str(nama_terpilih) + " -> {" + teks_nama + "}")
+print("  Banyak aktivitas: " + str(len(terpilih1)))
+for a in terpilih1:
+    print("    aktivitas " + str(a[0]) + ": " + str(a[1]) + " - " + str(a[2]))
 
-def activity_selection(aktivitas):
-    """Memilih aktivitas sebanyak-banyaknya (strategi waktu selesai
-    paling awal — strategi yang optimal).
+# Strategi 2: urutkan berdasarkan durasi tersingkat, lalu waktu selesai
+terurut = []
+for a in aktivitas:
+    terurut.append(a)
+for i in range(len(terurut)):
+    for j in range(i + 1, len(terurut)):
+        durasi_j = terurut[j][2] - terurut[j][1]
+        durasi_i = terurut[i][2] - terurut[i][1]
+        if (durasi_j, terurut[j][2]) < (durasi_i, terurut[i][2]):
+            temp = terurut[i]
+            terurut[i] = terurut[j]
+            terurut[j] = temp
 
-    Parameter:
-        aktivitas : list[tuple] — tiap elemen (nama, mulai, selesai).
+terpilih2 = []
+for a in terurut:
+    # Karena urutan di sini berdasarkan durasi (bukan waktu selesai),
+    # waktu selesai yang terpilih tidak monoton, jadi aktivitas baru
+    # harus diperiksa terhadap SEMUA yang sudah terpilih.
+    cocok = True
+    for b in terpilih2:
+        if a[1] < b[2] and b[1] < a[2]:
+            cocok = False
+    if cocok:
+        terpilih2.append(a)
 
-    Mengembalikan:
-        list[tuple] — aktivitas terpilih, terurut berdasarkan waktu
-        selesai menaik.
-    """
-    # Urutkan berdasarkan waktu selesai menaik.
-    terurut = sorted(aktivitas, key=lambda a: a[2])
-    terpilih = []
-    selesai_terakhir = float("-inf")
-    for nama, mulai, selesai in terurut:
-        # Pilih bila tidak tumpang tindih dengan yang terakhir dipilih.
-        if mulai >= selesai_terakhir:
-            terpilih.append((nama, mulai, selesai))
-            selesai_terakhir = selesai
-    return terpilih
+# Urutkan hasil berdasarkan waktu selesai supaya rapi
+for i in range(len(terpilih2)):
+    for j in range(i + 1, len(terpilih2)):
+        if terpilih2[j][2] < terpilih2[i][2]:
+            temp = terpilih2[i]
+            terpilih2[i] = terpilih2[j]
+            terpilih2[j] = temp
 
+nama_terpilih2 = []
+for a in terpilih2:
+    nama_terpilih2.append(a[0])
+teks_nama2 = ""
+for i in range(len(nama_terpilih2)):
+    if i > 0:
+        teks_nama2 = teks_nama2 + ", "
+    teks_nama2 = teks_nama2 + str(nama_terpilih2[i])
 
-def _kompatibel(aktivitas_baru, terpilih):
-    """Memeriksa apakah aktivitas_baru tumpang tindih dengan salah
-    satu aktivitas yang sudah terpilih."""
-    _, mulai, selesai = aktivitas_baru
-    for _, m, s in terpilih:
-        # Tumpang tindih bila intervalnya beririsan.
-        if mulai < s and m < selesai:
-            return False
-    return True
+print("\nStrategi 2 — durasi tersingkat dulu:")
+print("  Terpilih: {" + teks_nama2 + "}")
+print("  Banyak aktivitas: " + str(len(terpilih2)))
+for a in terpilih2:
+    print("    aktivitas " + str(a[0]) + ": " + str(a[1]) + " - " + str(a[2]) + " (durasi " + str(a[2] - a[1]) + ")")
 
-
-def activity_selection_durasi_tersingkat(aktivitas):
-    """Strategi kedua dari slide: pilih aktivitas berdurasi tersingkat
-    dulu, lalu ambil berikutnya bila tidak tumpang tindih dengan yang
-    sudah dipilih.
-
-    Karena pengurutan di sini berdasarkan durasi (bukan waktu selesai),
-    waktu selesai aktivitas terpilih tidak monoton, sehingga pemeriksaan
-    kompatibilitas harus dilakukan terhadap SEMUA aktivitas yang sudah
-    terpilih, bukan hanya yang terakhir.
-
-    Strategi ini TIDAK dijamin optimal secara umum.
-    """
-    # Urutkan berdasarkan durasi menaik; bila sama, yang selesai lebih
-    # awal didahulukan.
-    terurut = sorted(aktivitas, key=lambda a: (a[2] - a[1], a[2]))
-    terpilih = []
-    for a in terurut:
-        if _kompatibel(a, terpilih):
-            terpilih.append(a)
-    # Kembalikan terurut berdasarkan waktu selesai agar mudah dibaca.
-    return sorted(terpilih, key=lambda a: a[2])
-
-
-if __name__ == "__main__":
-    print("=== Activity Selection — Greedy ===\n")
-
-    # 11 aktivitas dari slide: (nama, mulai, selesai).
-    aktivitas = [
-        (1, 1, 4), (2, 3, 5), (3, 4, 6), (4, 5, 7), (5, 3, 8),
-        (6, 7, 9), (7, 10, 11), (8, 8, 12), (9, 8, 13),
-        (10, 2, 14), (11, 13, 15),
-    ]
-    print("Aktivitas (nama, mulai, selesai):")
-    for a in aktivitas:
-        print(f"  {a}")
-
-    # Strategi 1: waktu selesai paling awal (optimal).
-    hasil1 = activity_selection(aktivitas)
-    print("\nStrategi 1 — waktu selesai paling awal (OPTIMAL):")
-    print(f"  Terpilih: {[a[0] for a in hasil1]} "
-          f"-> {{{', '.join(str(a[0]) for a in hasil1)}}}")
-    print(f"  Banyak aktivitas: {len(hasil1)}")
-    for a in hasil1:
-        print(f"    aktivitas {a[0]}: {a[1]} - {a[2]}")
-
-    # Strategi 2: durasi tersingkat dulu.
-    hasil2 = activity_selection_durasi_tersingkat(aktivitas)
-    print("\nStrategi 2 — durasi tersingkat dulu:")
-    print(f"  Terpilih: {{{', '.join(str(a[0]) for a in hasil2)}}}")
-    print(f"  Banyak aktivitas: {len(hasil2)}")
-    for a in hasil2:
-        print(f"    aktivitas {a[0]}: {a[1]} - {a[2]} "
-              f"(durasi {a[2] - a[1]})")
-    print("\n  Catatan: pada contoh ini kedua strategi sama-sama "
-          "menghasilkan 5 aktivitas,")
-    print("  tetapi strategi durasi tersingkat TIDAK dijamin optimal "
-          "secara umum.")
+print()
+print("  Catatan: pada contoh ini kedua strategi sama-sama menghasilkan 5 aktivitas,")
+print("  tetapi strategi durasi tersingkat TIDAK dijamin optimal secara umum.")
