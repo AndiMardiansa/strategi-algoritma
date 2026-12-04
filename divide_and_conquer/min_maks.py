@@ -1,160 +1,94 @@
-"""
-Persoalan MinMaks — Mencari nilai minimum dan maksimum sekaligus
-dalam sebuah larik (array).
+# Min-Maks (Brute Force vs Divide and Conquer)
+# Brute force (MinMaks1): bandingkan tiap elemen dengan min dan maks
+# sejauh ini, butuh 2 perbandingan per elemen: total 2n-2.
+# Divide & Conquer (MinMaks2): bagi larik jadi dua bagian sampai
+# tiap bagian tinggal 1 atau 2 elemen, cari min-maks tiap bagian,
+# lalu gabungkan. Total perbandingan 3n/2 - 2, lebih sedikit.
+# Di bawah ini pembagian dan penggabungan dilakukan dengan tumpukan
+# (tanpa rekursi): segmen yang belum selesai menunggu di tumpukan,
+# hasilnya disimpan di tabel hasil_segmen.
 
-Materi : Strategi Algoritma (IF2211) — Divide and Conquer
-Sumber : Slide Rinaldi Munir, ITB
+contoh = [
+    ["Contoh 1", [4, 12, 23, 9, 21, 1, 35, 2], True, True],
+    ["Contoh 2", [4, 12, 23, 9, 21, 1, 35, 2, 24], True, False],
+    ["Larik 1 elemen", [7], False, False],
+    ["Larik 2 elemen", [5, 9], False, False],
+]
 
-Persoalan:
-    Diberikan larik a[0..n-1] yang berisi n bilangan. Tentukan nilai
-    minimum dan nilai maksimum dari larik tersebut.
+pertama = True
+for label, a, pakai_nama_panjang, pakai_rumus in contoh:
+    if not pertama:
+        print()
+    pertama = False
+    n = len(a)
+    print(label + ": " + str(a))
 
-Ide Divide and Conquer:
-    - Divide   : Bagi larik menjadi dua bagian yang berukuran
-                 kira-kira sama (di titik tengah).
-    - Conquer  : Selesaikan persoalan min-maks secara rekursif pada
-                 tiap bagian. Basis rekursi: larik 1 elemen
-                 (min = maks = elemen itu) dan larik 2 elemen
-                 (bandingkan keduanya sekali).
-    - Combine  : Gabungkan hasil kedua bagian:
-                 min = min(min1, min2) dan maks = maks(maks1, maks2).
-
-Kompleksitas waktu:
-    - Brute force (MinMaks1) : T(n) = 2n - 2 perbandingan.
-      Setiap elemen (selain elemen pertama) dibandingkan dengan min
-      sementara DAN dengan maks sementara.
-    - Divide and Conquer (MinMaks2) : T(n) = 3n/2 - 2 perbandingan
-      (untuk n pangkat 2). Setiap tingkat rekursi menghemat
-      perbandingan karena nilai min dan maks suatu bagian sudah
-      diketahui bersamaan, sehingga combine hanya butuh 2
-      perbandingan untuk dua bagian (1 untuk min, 1 untuk maks).
-
-Kedua fungsi di bawah mengembalikan tuple (minimum, maksimum, jumlah_perbandingan).
-"""
-
-from typing import List, Tuple
-
-
-def min_maks_bruteforce(a: List[int]) -> Tuple[int, int, int]:
-    """
-    MinMaks1 (brute force) dari slide.
-
-    Asumsikan elemen pertama sebagai min dan maks sementara, lalu
-    bandingkan tiap elemen berikutnya dengan min sementara dan maks
-    sementara.
-
-    Parameter:
-        a: larik bilangan (tidak boleh kosong).
-
-    Mengembalikan:
-        (minimum, maksimum, jumlah_perbandingan).
-
-    Kompleksitas waktu: O(n), tepatnya 2n - 2 perbandingan.
-    """
-    if not a:
-        raise ValueError("Larik tidak boleh kosong.")
-
+    # Brute force
     minimum = a[0]
     maksimum = a[0]
-    jumlah_perbandingan = 0
+    banding = 0
+    for i in range(1, n):
+        if a[i] < minimum:
+            minimum = a[i]
+        banding = banding + 1
+        if a[i] > maksimum:
+            maksimum = a[i]
+        banding = banding + 1
+    if pakai_nama_panjang:
+        if pakai_rumus:
+            print("  Brute force (MinMaks1) : min = " + str(minimum) + ", maks = " + str(maksimum) + ", perbandingan = " + str(banding) + " (2n-2 = " + str(2 * n - 2) + ")")
+        else:
+            print("  Brute force (MinMaks1) : min = " + str(minimum) + ", maks = " + str(maksimum) + ", perbandingan = " + str(banding))
+    else:
+        print("  Brute force : min = " + str(minimum) + ", maks = " + str(maksimum) + ", perbandingan = " + str(banding))
 
-    for elemen in a[1:]:
-        jumlah_perbandingan += 1
-        if elemen < minimum:
-            minimum = elemen
-        jumlah_perbandingan += 1
-        if elemen > maksimum:
-            maksimum = elemen
-
-    return minimum, maksimum, jumlah_perbandingan
-
-
-def min_maks_dc(a: List[int]) -> Tuple[int, int, int]:
-    """
-    MinMaks2 (divide and conquer) dari slide.
-
-    Rekursif:
-        - Larik 1 elemen : min = maks = elemen itu.
-        - Larik 2 elemen : bandingkan keduanya sekali.
-        - Larik > 2 elemen : bagi dua di tengah, selesaikan rekursif
-          tiap bagian, lalu combine (min dari min kedua bagian,
-          maks dari maks kedua bagian).
-
-    Parameter:
-        a: larik bilangan (tidak boleh kosong).
-
-    Mengembalikan:
-        (minimum, maksimum, jumlah_perbandingan).
-
-    Kompleksitas waktu: O(n), tepatnya 3n/2 - 2 perbandingan
-    (untuk n pangkat 2) — lebih sedikit daripada brute force.
-    """
-    if not a:
-        raise ValueError("Larik tidak boleh kosong.")
-
-    return _min_maks_dc_rekursif(a, 0, len(a) - 1)
-
-
-def _min_maks_dc_rekursif(a: List[int], i: int, j: int) -> Tuple[int, int, int]:
-    """Fungsi bantu rekursif untuk min_maks_dc pada sub-larik a[i..j]."""
-    # Basis 1: satu elemen -> min = maks = elemen itu (0 perbandingan).
-    if i == j:
-        return a[i], a[i], 0
-
-    # Basis 2: dua elemen -> bandingkan keduanya sekali (1 perbandingan).
-    if i == j - 1:
-        if a[i] < a[j]:
-            return a[i], a[j], 1
-        return a[j], a[i], 1
-
-    # Divide: bagi larik menjadi dua bagian di titik tengah.
-    k = (i + j) // 2
-
-    # Conquer: selesaikan tiap bagian secara rekursif.
-    min1, maks1, banding1 = _min_maks_dc_rekursif(a, i, k)
-    min2, maks2, banding2 = _min_maks_dc_rekursif(a, k + 1, j)
-
-    # Combine: min dari min kedua bagian, maks dari maks kedua bagian
-    # (2 perbandingan).
-    minimum = min1 if min1 < min2 else min2
-    maksimum = maks1 if maks1 > maks2 else maks2
-
-    return minimum, maksimum, banding1 + banding2 + 2
-
-
-if __name__ == "__main__":
-    # Contoh 1 slide: [4, 12, 23, 9, 21, 1, 35, 2] -> min = 1, maks = 35
-    contoh1 = [4, 12, 23, 9, 21, 1, 35, 2]
-    print("Contoh 1:", contoh1)
-    mn, mx, b = min_maks_bruteforce(contoh1)
-    print(f"  Brute force (MinMaks1) : min = {mn}, maks = {mx}, "
-          f"perbandingan = {b} (2n-2 = {2 * len(contoh1) - 2})")
-    mn, mx, b = min_maks_dc(contoh1)
-    print(f"  Divide & Conquer (MinMaks2): min = {mn}, maks = {mx}, "
-          f"perbandingan = {b} (3n/2-2 = {int(3 * len(contoh1) / 2) - 2})")
-
-    # Contoh 2 slide: [4, 12, 23, 9, 21, 1, 35, 2, 24] -> min = 1, maks = 35
-    contoh2 = [4, 12, 23, 9, 21, 1, 35, 2, 24]
-    print("\nContoh 2:", contoh2)
-    mn, mx, b = min_maks_bruteforce(contoh2)
-    print(f"  Brute force (MinMaks1) : min = {mn}, maks = {mx}, "
-          f"perbandingan = {b}")
-    mn, mx, b = min_maks_dc(contoh2)
-    print(f"  Divide & Conquer (MinMaks2): min = {mn}, maks = {mx}, "
-          f"perbandingan = {b}")
-
-    # Larik 1 elemen.
-    tunggal = [7]
-    print("\nLarik 1 elemen:", tunggal)
-    mn, mx, b = min_maks_bruteforce(tunggal)
-    print(f"  Brute force : min = {mn}, maks = {mx}, perbandingan = {b}")
-    mn, mx, b = min_maks_dc(tunggal)
-    print(f"  Divide & Conquer : min = {mn}, maks = {mx}, perbandingan = {b}")
-
-    # Larik 2 elemen.
-    dua = [5, 9]
-    print("\nLarik 2 elemen:", dua)
-    mn, mx, b = min_maks_bruteforce(dua)
-    print(f"  Brute force : min = {mn}, maks = {mx}, perbandingan = {b}")
-    mn, mx, b = min_maks_dc(dua)
-    print(f"  Divide & Conquer : min = {mn}, maks = {mx}, perbandingan = {b}")
+    # Divide & Conquer dengan tumpukan segmen.
+    # Tiap segmen [i, j]: kalau 1 elemen, min = maks = elemen itu;
+    # kalau 2 elemen, cukup 1 perbandingan; kalau lebih besar, bagi
+    # dua dan gabungkan hasil kedua bagiannya (2 perbandingan).
+    tumpukan = [[0, n - 1]]
+    hasil_segmen = {}
+    while tumpukan:
+        i = tumpukan[-1][0]
+        j = tumpukan[-1][1]
+        if i == j:
+            hasil_segmen[(i, j)] = [a[i], a[i], 0]
+            tumpukan.pop()
+        elif i == j - 1:
+            if a[i] < a[j]:
+                hasil_segmen[(i, j)] = [a[i], a[j], 1]
+            else:
+                hasil_segmen[(i, j)] = [a[j], a[i], 1]
+            tumpukan.pop()
+        else:
+            k = (i + j) // 2
+            if (i, k) in hasil_segmen and (k + 1, j) in hasil_segmen:
+                min_kiri = hasil_segmen[(i, k)][0]
+                maks_kiri = hasil_segmen[(i, k)][1]
+                banding_kiri = hasil_segmen[(i, k)][2]
+                min_kanan = hasil_segmen[(k + 1, j)][0]
+                maks_kanan = hasil_segmen[(k + 1, j)][1]
+                banding_kanan = hasil_segmen[(k + 1, j)][2]
+                if min_kiri < min_kanan:
+                    minimum_dc = min_kiri
+                else:
+                    minimum_dc = min_kanan
+                if maks_kiri > maks_kanan:
+                    maksimum_dc = maks_kiri
+                else:
+                    maksimum_dc = maks_kanan
+                hasil_segmen[(i, j)] = [minimum_dc, maksimum_dc, banding_kiri + banding_kanan + 2]
+                tumpukan.pop()
+            else:
+                tumpukan.append([i, k])
+                tumpukan.append([k + 1, j])
+    minimum_dc = hasil_segmen[(0, n - 1)][0]
+    maksimum_dc = hasil_segmen[(0, n - 1)][1]
+    banding_dc = hasil_segmen[(0, n - 1)][2]
+    if pakai_nama_panjang:
+        if pakai_rumus:
+            print("  Divide & Conquer (MinMaks2): min = " + str(minimum_dc) + ", maks = " + str(maksimum_dc) + ", perbandingan = " + str(banding_dc) + " (3n/2-2 = " + str(int(3 * n / 2) - 2) + ")")
+        else:
+            print("  Divide & Conquer (MinMaks2): min = " + str(minimum_dc) + ", maks = " + str(maksimum_dc) + ", perbandingan = " + str(banding_dc))
+    else:
+        print("  Divide & Conquer : min = " + str(minimum_dc) + ", maks = " + str(maksimum_dc) + ", perbandingan = " + str(banding_dc))

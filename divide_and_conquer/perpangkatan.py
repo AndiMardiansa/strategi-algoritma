@@ -1,164 +1,77 @@
-"""
-Perpangkatan a**n dengan Divide and Conquer.
+# Perpangkatan a^n (Brute Force vs Divide and Conquer)
+# Exp1 brute force: kalikan a sebanyak n kali. Perkalian = n.
+# Exp2 D&C naif: bagi n jadi dua, hitung a^(n/2) DUA KALI (sekali
+# untuk tiap sisi), lalu kalikan. Boros: perkalian = 2*T(n/2)+1
+# (atau +2 bila n ganjil).
+# Exp3 D&C: bagi n jadi dua, hitung a^(n/2) SEKALI saja, lalu
+# kuadratkan hasilnya (kali a sekali lagi bila n ganjil).
+# Perkalian orde log n -- jauh lebih sedikit.
+# Di bawah ini Exp2 dan Exp3 ditulis tanpa rekursi: Exp2 menghitung
+# jumlah perkaliannya dengan menelusuri pohon pembagian memakai
+# tumpukan, sedangkan Exp3 memakai repeated squaring iteratif
+# (proses pangkat dari binernya, kuadratkan langkah demi langkah).
 
-Materi : Strategi Algoritma (IF2211) — Divide and Conquer
-Sumber : Slide Rinaldi Munir, ITB
+kasus = [
+    ["Contoh 3 slide", 3, 16, True],
+    ["Demo tambahan", 2, 10, False],
+    ["Demo tambahan", 5, 0, False],
+]
 
-Persoalan:
-    Hitung a**n, dengan a bilangan real dan n bilangan bulat >= 0.
+pertama = True
+for judul, a, n, kasus_slide in kasus:
+    if not pertama:
+        print()
+    pertama = False
+    print(judul + ": " + str(a) + "**" + str(n))
 
-Ide Divide and Conquer:
-    - Divide   : Bagi persoalan menjadi persoalan yang lebih kecil
-                 dengan pangkat setengahnya, yaitu a**(n//2).
-    - Conquer  : Hitung a**(n//2) secara rekursif. Basis rekursi:
-                 n == 0 -> hasil 1.
-    - Combine  : Gabungkan hasilnya:
-                   n genap  : a**n = (a**(n/2)) * (a**(n/2))
-                   n ganjil : a**n = (a**(n/2)) * (a**(n/2)) * a
+    # Exp1: kalikan a sebanyak n kali
+    hasil1 = 1
+    kali1 = 0
+    for i in range(n):
+        hasil1 = hasil1 * a
+        kali1 = kali1 + 1
 
-Tiga versi di bawah:
-    - Exp1 (brute force) : kalikan a sebanyak n kali. O(n).
-    - Exp2 (D&C naif)    : memanggil rekursif DUA kali untuk parameter
-                           yang sama, sehingga tetap O(n) dan TIDAK
-                           mangkus. Perhatikan: pada setiap tingkat,
-                           a**(n//2) dihitung dua kali.
-    - Exp3 (D&C perbaikan): panggil rekursif SEKALI saja, simpan
-                           hasilnya di peubah x, lalu pakai x*x
-                           (ditambah *a bila n ganjil). O(log n),
-                           jumlah perkalian kira-kira log2(n) sampai
-                           2*log2(n) (tergantung banyaknya bit 1
-                           pada n).
+    # Exp2: hasil dihitung langsung, jumlah perkaliannya disimulasikan
+    # dengan menelusuri pohon rekursi naif memakai tumpukan. Tiap
+    # simpul pohon bernilai m menyumbang 1 perkalian bila m genap
+    # dan 2 perkalian bila m ganjil, lalu bercabang ke dua anak m//2.
+    hasil2 = 1
+    for i in range(n):
+        hasil2 = hasil2 * a
+    tumpukan = [n]
+    kali2 = 0
+    while tumpukan:
+        m = tumpukan.pop()
+        if m == 0:
+            continue
+        if m % 2 == 1:
+            kali2 = kali2 + 2
+        else:
+            kali2 = kali2 + 1
+        tumpukan.append(m // 2)
+        tumpukan.append(m // 2)
 
-Semua fungsi mengembalikan tuple (hasil, jumlah_perkalian).
-"""
+    # Exp3: repeated squaring. Selagi pangkat > 0: bila pangkat
+    # ganjil, kalikan hasil dengan a; lalu kuadratkan a dan bagi
+    # pangkat dengan 2. Ini cara yang sama dengan D&C yang hanya
+    # menghitung subpersoalan sekali.
+    hasil3 = 1
+    kali3 = 0
+    b = a
+    e = n
+    while e > 0:
+        if e % 2 == 1:
+            hasil3 = hasil3 * b
+            kali3 = kali3 + 1
+        b = b * b
+        kali3 = kali3 + 1
+        e = e // 2
 
-from typing import Tuple
-
-
-def pangkat_bruteforce(a: int, n: int) -> Tuple[int, int]:
-    """
-    Exp1 (brute force) dari slide.
-
-    hasil = 1, lalu kalikan dengan a sebanyak n kali.
-
-    Parameter:
-        a: basis perpangkatan.
-        n: pangkat (bilangan bulat >= 0).
-
-    Mengembalikan:
-        (hasil, jumlah_perkalian).
-
-    Kompleksitas waktu: O(n) — tepat n kali perkalian.
-    """
-    if n < 0:
-        raise ValueError("Pangkat n harus >= 0.")
-
-    hasil = 1
-    jumlah_perkalian = 0
-    for _ in range(n):
-        hasil *= a
-        jumlah_perkalian += 1
-
-    return hasil, jumlah_perkalian
-
-
-def pangkat_dc_naif(a: int, n: int) -> Tuple[int, int]:
-    """
-    Exp2 (divide and conquer naif) dari slide.
-
-    Bila n == 0 kembalikan 1.
-    Bila n ganjil kembalikan pangkat(a, n//2) * pangkat(a, n//2) * a.
-    Bila n genap kembalikan pangkat(a, n//2) * pangkat(a, n//2).
-
-    PERINGATAN: versi ini TIDAK mangkus. Rekursi dipanggil dua kali
-    untuk parameter yang sama (n//2), sehingga subpersoalan yang
-    identik dihitung berulang-ulang. Akibatnya jumlah perkalian
-    tetap berorde O(n), tidak lebih baik daripada brute force.
-    Versi ini dipertahankan di sini hanya sebagai perbandingan.
-
-    Parameter:
-        a: basis perpangkatan.
-        n: pangkat (bilangan bulat >= 0).
-
-    Mengembalikan:
-        (hasil, jumlah_perkalian).
-
-    Kompleksitas waktu: O(n) perkalian (tidak mangkus).
-    """
-    if n < 0:
-        raise ValueError("Pangkat n harus >= 0.")
-
-    if n == 0:
-        return 1, 0
-
-    kiri, kali_kiri = pangkat_dc_naif(a, n // 2)
-    kanan, kali_kanan = pangkat_dc_naif(a, n // 2)
-
-    if n % 2 == 1:
-        # Satu perkalian tambahan untuk a.
-        return kiri * kanan * a, kali_kiri + kali_kanan + 2
-    return kiri * kanan, kali_kiri + kali_kanan + 1
-
-
-def pangkat_dc(a: int, n: int) -> Tuple[int, int]:
-    """
-    Exp3 (divide and conquer perbaikan) dari slide.
-
-    Bila n == 0 kembalikan 1.
-    x = pangkat(a, n//2) — dipanggil SEKALI saja, disimpan di peubah x.
-    Bila n ganjil kembalikan x * x * a.
-    Bila n genap kembalikan x * x.
-
-    Karena subpersoalan hanya diselesaikan sekali per tingkat dan
-    kedalaman rekursi adalah log2(n), total perkalian hanya
-    kira-kira log2(n) sampai 2*log2(n).
-
-    Parameter:
-        a: basis perpangkatan.
-        n: pangkat (bilangan bulat >= 0).
-
-    Mengembalikan:
-        (hasil, jumlah_perkalian).
-
-    Kompleksitas waktu: O(log n) perkalian.
-    """
-    if n < 0:
-        raise ValueError("Pangkat n harus >= 0.")
-
-    if n == 0:
-        return 1, 0
-
-    # Conquer: selesaikan subpersoalan a**(n//2) sekali saja.
-    x, jumlah_perkalian = pangkat_dc(a, n // 2)
-
-    # Combine: gabungkan x dengan dirinya sendiri.
-    if n % 2 == 1:
-        return x * x * a, jumlah_perkalian + 2
-    return x * x, jumlah_perkalian + 1
-
-
-if __name__ == "__main__":
-    # Contoh 3 slide: 3**16 = 43046721 untuk ketiga fungsi.
-    print("Contoh 3 slide: 3**16")
-    hasil, kali = pangkat_bruteforce(3, 16)
-    print(f"  Exp1 brute force : 3**16 = {hasil}, perkalian = {kali}")
-    hasil, kali = pangkat_dc_naif(3, 16)
-    print(f"  Exp2 D&C naif   : 3**16 = {hasil}, perkalian = {kali}")
-    hasil, kali = pangkat_dc(3, 16)
-    print(f"  Exp3 D&C        : 3**16 = {hasil}, perkalian = {kali} "
-          f"(orde log2(16) = 4, jauh lebih sedikit dari 16)")
-
-    # Demo tambahan: 2**10 = 1024 dan 5**0 = 1.
-    print("\nDemo tambahan: 2**10")
-    for nama, fungsi in [("Exp1", pangkat_bruteforce),
-                         ("Exp2", pangkat_dc_naif),
-                         ("Exp3", pangkat_dc)]:
-        hasil, kali = fungsi(2, 10)
-        print(f"  {nama} : 2**10 = {hasil}, perkalian = {kali}")
-
-    print("\nDemo tambahan: 5**0")
-    for nama, fungsi in [("Exp1", pangkat_bruteforce),
-                         ("Exp2", pangkat_dc_naif),
-                         ("Exp3", pangkat_dc)]:
-        hasil, kali = fungsi(5, 0)
-        print(f"  {nama} : 5**0 = {hasil}, perkalian = {kali}")
+    if kasus_slide:
+        print("  Exp1 brute force : " + str(a) + "**" + str(n) + " = " + str(hasil1) + ", perkalian = " + str(kali1))
+        print("  Exp2 D&C naif   : " + str(a) + "**" + str(n) + " = " + str(hasil2) + ", perkalian = " + str(kali2))
+        print("  Exp3 D&C        : " + str(a) + "**" + str(n) + " = " + str(hasil3) + ", perkalian = " + str(kali3) + " (orde log2(" + str(n) + ") = 4, jauh lebih sedikit dari " + str(n) + ")")
+    else:
+        print("  Exp1 : " + str(a) + "**" + str(n) + " = " + str(hasil1) + ", perkalian = " + str(kali1))
+        print("  Exp2 : " + str(a) + "**" + str(n) + " = " + str(hasil2) + ", perkalian = " + str(kali2))
+        print("  Exp3 : " + str(a) + "**" + str(n) + " = " + str(hasil3) + ", perkalian = " + str(kali3))
