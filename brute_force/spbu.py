@@ -1,46 +1,48 @@
-"""SPBU (Soal UTS 2011) - Brute Force
-====================================
-Materi: Strategi Algoritma (IF2211) - Brute Force
-
-Soal: perjalanan dari km 0 ke km 100. SPBU terletak di km
-10, 25, 30, 40, 50, 75, 80. Tangki cukup untuk menempuh 30 km.
-Cari pemberhentian sesedikit mungkin agar sampai di km 100.
-
-Cara brute force: enumerasi semua himpunan bagian dari SPBU
-(2^7 = 128 kemungkinan). Sebuah himpunan layak bila jarak antar
-pemberhentian berurutan -- termasuk titik awal 0 dan tujuan 100 --
-tidak ada yang melebihi 30 km. Dari semua himpunan yang layak,
-pilih yang jumlah pemberhentiannya paling sedikit.
-
-Kompleksitas waktu: O(2^n * n) -- ada 2^n himpunan bagian, tiap
-himpunan butuh O(n) untuk memeriksa jarak antar pemberhentian.
-"""
-
+# Stasiun Pengisian Bahan Bakar (Brute Force)
+# Ide: coba semua himpunan SPBU dari yang terkecil (0 pemberhentian)
+# sampai yang terbesar. Himpunan pertama yang memungkinkan mobil
+# sampai ke tujuan dengan tangki 30 km adalah yang minimum.
+# Kompleksitas: O(2^n * n).
 
 from itertools import combinations
 
+spbu_km = [10, 25, 30, 40, 50, 75, 80]
+tujuan = 100
+jangkauan = 30
 
-def spbu(spbu_km, tujuan=100, jangkauan=30):
-    """Kembalikan daftar km pemberhentian tersedikit yang layak,
-    atau None bila tidak ada rute yang layak."""
-    n = len(spbu_km)
-    for r in range(n + 1):  # coba dari 0 pemberhentian, lalu 1, 2, ...
-        for kombinasi in combinations(spbu_km, r):
-            titik = [0] + list(kombinasi) + [tujuan]
-            layak = all(titik[i + 1] - titik[i] <= jangkauan
-                        for i in range(len(titik) - 1))
-            if layak:
-                return list(kombinasi)
-    return None
+hasil = None
+for r in range(len(spbu_km) + 1):
+    if hasil is not None:
+        break
+    for kombinasi in combinations(spbu_km, r):
+        titik = [0]
+        for km in kombinasi:
+            titik.append(km)
+        titik.append(tujuan)
+        layak = True
+        for i in range(len(titik) - 1):
+            if titik[i + 1] - titik[i] > jangkauan:
+                layak = False
+        if layak:
+            hasil = list(kombinasi)
+            break
 
+print("SPBU di km:", spbu_km)
+print("Jangkauan tangki: 30 km, tujuan: km 100")
+print("Pemberhentian minimum: " + str(len(hasil)) + " kali, di km " + str(hasil))
 
-if __name__ == "__main__":
-    spbu_km = [10, 25, 30, 40, 50, 75, 80]
-    hasil = spbu(spbu_km)
-    print("SPBU di km:", spbu_km)
-    print("Jangkauan tangki: 30 km, tujuan: km 100")
-    print(f"Pemberhentian minimum: {len(hasil)} kali, di km {hasil}")
-    rute = [0] + hasil + [100]
-    print("Rute:", " -> ".join(str(km) for km in rute),
-          "-> jarak tiap segmen:",
-          [rute[i + 1] - rute[i] for i in range(len(rute) - 1)])
+rute = [0]
+for km in hasil:
+    rute.append(km)
+rute.append(100)
+
+teks_rute = ""
+for km in rute:
+    teks_rute = teks_rute + str(km) + " -> "
+teks_rute = teks_rute[:-4]
+
+segmen = []
+for i in range(len(rute) - 1):
+    segmen.append(rute[i + 1] - rute[i])
+
+print("Rute:", teks_rute, "-> jarak tiap segmen:", segmen)

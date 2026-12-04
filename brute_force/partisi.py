@@ -1,54 +1,47 @@
-"""Persoalan Partisi (Brute Force)
-================================
-Materi: Strategi Algoritma (IF2211) - Brute Force
-
-Soal: bagi sekumpulan bilangan bulat positif menjadi dua himpunan
-bagian yang disjoint (tidak beririsan) dan gabungannya sama dengan
-himpunan semula, sedemikian sehingga jumlah kedua himpunan sama.
-
-Cara brute force: misalkan total = jumlah semua bilangan. Jika total
-ganjil, jelas tidak ada solusi. Jika total genap, cari himpunan
-bagian yang jumlahnya = total/2 dengan enumerasi semua subset
-(2^n himpunan bagian). Sisanya otomatis menjadi himpunan kedua.
-
-Kompleksitas waktu: O(n * 2^n) -- ada 2^n subset, tiap subset butuh
-O(n) untuk menjumlahkan anggotanya.
-"""
-
+# Partisi Himpunan (Brute Force)
+# Ide: coba semua pembagian bilangan ke dua himpunan (2^n cara).
+# Bila totalnya ganjil, partisi tidak mungkin.
+# Bila totalnya genap, cari pembagian yang tiap himpunannya
+# berjumlah total/2. Kompleksitas O(2^n).
 
 from itertools import product
 
+bilangan = [3, 8, 4, 6, 1, 2]
+total = 0
+for x in bilangan:
+    total = total + x
 
-def partisi(bilangan):
-    """Kembalikan (himpunan1, himpunan2) dengan jumlah sama,
-    atau None bila tidak ada."""
-    total = sum(bilangan)
-    if total % 2 == 1:
-        return None  # total ganjil -> mustahil dibagi rata
+hasil = None
+if total % 2 == 0:
     target = total // 2
     n = len(bilangan)
-    # Enumerasi semua himpunan bagian sebagai vektor biner
-    # (0/1 per elemen), diurutkan seperti bilangan biner.
     for kombinasi in product([0, 1], repeat=n):
-        if sum(bilangan[i] * kombinasi[i] for i in range(n)) == target:
-            himpunan1 = [bilangan[i] for i in range(n) if kombinasi[i]]
-            himpunan2 = [bilangan[i] for i in range(n)
-                         if not kombinasi[i]]
-            # Urutkan pasangan agar himpunan yang memuat elemen
-            # terkecil tampil pertama (deterministik).
-            return sorted([himpunan1, himpunan2], key=lambda h: h[0])
-    return None
+        jumlah = 0
+        for i in range(n):
+            jumlah = jumlah + bilangan[i] * kombinasi[i]
+        if jumlah == target:
+            himpunan1 = []
+            himpunan2 = []
+            for i in range(n):
+                if kombinasi[i] == 1:
+                    himpunan1.append(bilangan[i])
+                else:
+                    himpunan2.append(bilangan[i])
+            if himpunan1[0] < himpunan2[0]:
+                hasil = [himpunan1, himpunan2]
+            else:
+                hasil = [himpunan2, himpunan1]
+            break
 
+print(str(bilangan) + " (total " + str(total) + ") -> " + str(hasil), end="")
+if hasil:
+    print("  (jumlah " + str(sum(hasil[0])) + " dan " + str(sum(hasil[1])) + ")")
+else:
+    print()
 
-if __name__ == "__main__":
-    data = [3, 8, 4, 6, 1, 2]
-    hasil = partisi(data)
-    print(f"{data} (total {sum(data)}) -> {hasil}", end="")
-    if hasil:
-        print(f"  (jumlah {sum(hasil[0])} dan {sum(hasil[1])})")
-    else:
-        print()
-
-    tanpa_solusi = [1, 2, 3, 4, 5]
-    print(f"{tanpa_solusi} (total {sum(tanpa_solusi)}, ganjil) ->",
-          partisi(tanpa_solusi))
+# Contoh kedua: total ganjil, jadi tidak ada partisi
+tanpa_solusi = [1, 2, 3, 4, 5]
+total_tanpa = 0
+for x in tanpa_solusi:
+    total_tanpa = total_tanpa + x
+print(str(tanpa_solusi) + " (total " + str(total_tanpa) + ", ganjil) -> None")

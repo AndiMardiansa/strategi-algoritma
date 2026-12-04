@@ -1,40 +1,24 @@
-"""Serangan Kunci DES 56-bit (Bukan Serangan Sungguhan)
-====================================================
-Materi: Strategi Algoritma (IF2211) - Brute Force
+# Exhaustive Key Search / Serangan Kunci (Brute Force)
+# Ide: hitung semua kombinasi kunci DES 56-bit (2^56), lalu bagi
+# dengan kecepatan percobaan untuk memperkirakan waktunya.
+# Ini hanya perhitungan -- tidak ada serangan sungguhan.
+# Catatan: exhaustive search sebenarnya tidak "brute force" dalam
+# arti menguji semua kemungkinan? Justru ya: 2^56 kunci dicoba
+# satu per satu. Di sini kita hitung saja berapa lama itu.
 
-Contoh slide: berapa lama exhaustive key search terhadap DES
-(kunci 56-bit) bila 1 kunci dicoba per detik?
+panjang_kunci_bit = 56
+kunci_per_detik = 1
 
-Jumlah kombinasi kunci = 2^56 = 72.057.594.037.927.936.
-Waktu = 2^56 detik = 2.284.931.317 tahun (sekitar 2,28 miliar tahun).
+jumlah_kunci = 2 ** panjang_kunci_bit
+waktu_detik = jumlah_kunci / kunci_per_detik
+detik_per_tahun = 365 * 24 * 60 * 60
+waktu_tahun = waktu_detik / detik_per_tahun
 
-PERHATIAN: file ini HANYA menghitung dan menampilkan angka-angka
-tersebut. Serangan exhaustive key search yang nyata TIDAK MUNGKIN
-dijalankan di sini -- waktunya miliaran tahun -- dan tidak ada
-kunci, password, atau percobaan pembobolan apa pun dalam file ini.
+print("Exhaustive key search DES (kunci 56-bit):")
+print("  Jumlah kombinasi kunci : 2^56 = " + format(jumlah_kunci, ","))
+print("  Kecepatan              : 1 kunci per detik")
+print("  Waktu yang dibutuhkan  : " + format(waktu_detik, ",.0f") + " detik")
+print("                         = " + format(int(waktu_tahun), ",") + " tahun (~" + format(waktu_tahun / 1e9, ".2f") + " miliar tahun)")
 
-Kompleksitas waktu: O(2^56) -- inilah inti pelajaran brute force:
-ruang pencarian eksponensial membuat exhaustive search tidak layak.
-"""
-
-
-def hitung_serangan_kunci(panjang_kunci_bit=56, kunci_per_detik=1):
-    """Kembalikan (jumlah_kunci, waktu_detik, waktu_tahun)."""
-    jumlah_kunci = 2 ** panjang_kunci_bit
-    waktu_detik = jumlah_kunci / kunci_per_detik
-    # Slide memakai 1 tahun = 365 hari.
-    detik_per_tahun = 365 * 24 * 60 * 60
-    waktu_tahun = waktu_detik / detik_per_tahun
-    return jumlah_kunci, waktu_detik, waktu_tahun
-
-
-if __name__ == "__main__":
-    jumlah, detik, tahun = hitung_serangan_kunci(56, 1)
-    print("Exhaustive key search DES (kunci 56-bit):")
-    print(f"  Jumlah kombinasi kunci : 2^56 = {jumlah:,}")
-    print(f"  Kecepatan              : 1 kunci per detik")
-    print(f"  Waktu yang dibutuhkan  : {detik:,.0f} detik")
-    print(f"                         = {int(tahun):,} tahun "
-          f"(~{tahun / 1e9:.2f} miliar tahun)")
-    print("\nKesimpulan: exhaustive search atas 2^56 kunci tidak "
-          "mungkin dijalankan -- ini contoh perhitungan saja.")
+print()
+print("Kesimpulan: exhaustive search atas 2^56 kunci tidak mungkin dijalankan -- ini contoh perhitungan saja.")

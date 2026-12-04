@@ -8,6 +8,8 @@ Kumpulan implementasi Python dari algoritma-algoritma pada bahan kuliah **IF2211
 
 Setiap algoritma diimplementasikan mengikuti pseudocode/langkah di slide, lengkap dengan contoh dari materi. Semua file memakai Python standar library saja (tanpa dependensi tambahan) dan bisa langsung dijalankan.
 
+Kode ditulis dengan gaya prosedural sederhana tanpa fungsi, supaya mudah dibaca dan diikuti langkah demi langkah.
+
 ## Cara menjalankan
 
 Butuh Python 3.10 atau lebih baru. Jalankan file mana pun langsung, contoh:
@@ -18,7 +20,7 @@ python3 greedy/dijkstra.py
 python3 divide_and_conquer/perpangkatan.py
 ```
 
-Setiap file memiliki blok `if __name__ == "__main__":` yang menjalankan contoh dari materi dan mencetak hasilnya.
+Setiap file langsung menjalankan contoh dari materi dan mencetak hasilnya.
 
 ## Isi repo
 

@@ -1,48 +1,35 @@
-"""Sub-sequence Maksimum / Maximum Subarray (Soal UTS 2014)
-========================================================
-Materi: Strategi Algoritma (IF2211) - Brute Force
+# Maximum Subarray (Brute Force)
+# Ide: coba semua pasangan indeks (i, j), jumlahkan elemen
+# a[i]..a[j], dan simpan jumlah terbesar beserta indeksnya.
+# Kompleksitas waktu O(n^2).
 
-Soal: dari sebuah larik, cari sub-larik kontigu (berurutan) dengan
-jumlah terbesar. Jika semua elemen negatif, hasil 0 sesuai definisi
-pada slide (sub-larik kosong dianggap berjumlah 0).
+data = [-2, 11, -4, 13, -5, 2, -1, 3]
 
-Cara brute force: enumerasi semua pasangan (i, j) sebagai awal dan
-akhir sub-larik, hitung jumlah a[i..j], ambil yang maksimum.
+jumlah_maks = 0
+awal_terbaik = -1
+akhir_terbaik = -1
+for i in range(len(data)):
+    jumlah = 0
+    for j in range(i, len(data)):
+        jumlah = jumlah + data[j]
+        if jumlah > jumlah_maks:
+            jumlah_maks = jumlah
+            awal_terbaik = i
+            akhir_terbaik = j
 
-Kompleksitas waktu: O(n^2) -- ada n(n+1)/2 sub-larik, dan dengan
-penjumlahan kumulatif tiap sub-larik dihitung dalam O(1) amortisasi
-(bila dihitung naif per elemen, O(n^3)).
-"""
+print("Data:", data)
+print("Jumlah maksimum: " + str(jumlah_maks) + ", indeks " + str(awal_terbaik) + ".." + str(akhir_terbaik) + ", sub-larik: " + str(data[awal_terbaik:akhir_terbaik + 1]))
 
+print()
+data_negatif = [-5, -2, -8]
 
-def max_subarray(a):
-    """Kembalikan (jumlah_maks, indeks_awal, indeks_akhir).
+jumlah_maks2 = 0
+for i in range(len(data_negatif)):
+    jumlah = 0
+    for j in range(i, len(data_negatif)):
+        jumlah = jumlah + data_negatif[j]
+        if jumlah > jumlah_maks2:
+            jumlah_maks2 = jumlah
 
-    Jika semua elemen negatif, kembalikan (0, -1, -1) sesuai definisi
-    slide.
-    """
-    n = len(a)
-    jumlah_maks = 0
-    awal_terbaik = -1
-    akhir_terbaik = -1
-    for i in range(n):
-        jumlah = 0
-        for j in range(i, n):
-            jumlah += a[j]  # jumlah a[i..j] dibangun bertahap
-            if jumlah > jumlah_maks:
-                jumlah_maks = jumlah
-                awal_terbaik = i
-                akhir_terbaik = j
-    return jumlah_maks, awal_terbaik, akhir_terbaik
-
-
-if __name__ == "__main__":
-    data = [-2, 11, -4, 13, -5, 2, -1, 3]
-    jumlah, awal, akhir = max_subarray(data)
-    print("Data:", data)
-    print(f"Jumlah maksimum: {jumlah}, indeks {awal}..{akhir}, "
-          f"sub-larik: {data[awal:akhir + 1]}")
-
-    data_negatif = [-5, -2, -8]
-    print("\nData:", data_negatif)
-    print("Jumlah maksimum:", max_subarray(data_negatif)[0])
+print("Data:", data_negatif)
+print("Jumlah maksimum:", jumlah_maks2)
