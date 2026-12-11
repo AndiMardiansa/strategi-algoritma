@@ -8,7 +8,7 @@ Kumpulan implementasi Python dari algoritma-algoritma pada bahan kuliah **IF2211
 
 Setiap algoritma diimplementasikan mengikuti pseudocode/langkah di slide, lengkap dengan contoh dari materi. Semua file memakai Python standar library saja (tanpa dependensi tambahan) dan bisa langsung dijalankan.
 
-Kode ditulis dengan gaya prosedural sederhana tanpa fungsi, supaya mudah dibaca dan diikuti langkah demi langkah.
+Kode ditulis dengan gaya prosedural sederhana tanpa fungsi, supaya mudah dibaca dan diikuti langkah demi langkah. Pengecualian: perkalian matriks D&C dan Strassen memakai fungsi rekursif, karena itulah cara natural menulis kedua algoritma itu — versi tanpa fungsi malah jadi susah dibaca.
 
 ## Cara menjalankan
 
@@ -76,13 +76,41 @@ Setiap file langsung menjalankan contoh dari materi dan mencetak hasilnya.
 | --- | --- |
 | `min_maks.py` | MinMaks — brute force (2n−2 perbandingan) dan D&C (3n/2−2) |
 | `perpangkatan.py` | Perpangkatan a^n — Exp1 brute force, Exp2 D&C naif, Exp3 D&C (O(log n)) |
+| `perkalian_matriks_dc.py` | Perkalian matriks D&C — belah kuadran, 8 perkalian rekursif, O(n^3) |
+| `strassen.py` | Perkalian matriks Strassen — belah kuadran, 7 perkalian rekursif, O(n^2.81) |
 | `evaluasi_pohon_ekspresi.py` | Evaluasi pohon ekspresi — (5+7)/(8−2)×(4²) = 32 |
+
+## Pengujian (`pengujian/`)
+
+Tugas pengganti kuliah: tiap program diuji dengan data kelipatan sepuluh (10 s.d. 1.000.000), lalu dibuat grafik fungsi perbandingannya. Setiap script menyimpan hasil mentahnya ke CSV dan grafiknya ke PNG di folder yang sama, dan bisa dijalankan ulang langsung:
+
+```bash
+python3 pengujian/uji_minmaks.py
+python3 pengujian/uji_pangkat.py
+python3 pengujian/uji_matriks.py
+```
+
+Butuh `matplotlib` untuk grafiknya (`pip install matplotlib`). Waktu diukur 3 kali dan diambil yang tercepat.
+
+| File | Yang diuji |
+| --- | --- |
+| `uji_minmaks.py` | Min-Maks BF vs D&C, n = 10, 100, 1.000, 10.000, 100.000, 1.000.000 |
+| `uji_pangkat.py` | Pangkat 2^n BF vs D&C, n = 10, 100, 1.000, 10.000, 100.000, 1.000.000 |
+| `uji_matriks.py` | Perkalian matriks BF vs D&C vs Strassen, n = 10, 20, 40, 80, 160, 320 |
+
+Catatan soal skala ujinya: "10 s.d. 1 juta" dipakai apa adanya untuk Min-Maks dan Pangkat (n = jumlah data / pangkat). Untuk matriks, n = ukuran sisi matriks — matriks 1.000.000×1.000.000 tidak mungkin disimpan, jadi dipakai n = 10 s.d. 320 (matriks dipadatkan ke pangkat 2 terdekat: 10→16, …, 320→512). Untuk pangkat, waktu diukur dengan modulus 1.000.000.007 supaya angka tidak membesar sampai ratusan ribu digit — yang diukur kecepatan algoritmanya, jumlah perkaliannya tetap sama.
+
+Hasil uji (mesin pengujian, waktu bisa beda di mesin lain — angka pastinya ada di CSV):
+
+- **Min-Maks, n = 1.000.000:** BF 1.999.998 perbandingan (0,31 detik), D&C 1.499.998 perbandingan (0,38 detik). D&C menang jumlah perbandingan (3n/2−2 vs 2n−2), tapi di Python murni waktunya sedikit lebih lama karena overhead membuat list pasangan.
+- **Pangkat 2^n, n = 1.000.000:** BF 1.000.000 perkalian (0,24 detik), D&C (Exp3) 27 perkalian (0,00001 detik). Exp2 D&C naif justru paling boros: 2.048.575 perkalian.
+- **Matriks, n = 320:** BF 3,19 detik, D&C 11,06 detik, Strassen 9,65 detik. Di Python murni, BF masih paling cepat pada ukuran ini — overhead pemotongan dan penjumlahan matriks D&C/Strassen mendominasi, dan keunggulan asimtotik Strassen (O(n^2.81)) baru terasa pada matriks yang jauh lebih besar atau implementasi yang teroptimasi. Strassen sudah mulai menyalip D&C di n = 320.
 
 ## Catatan
 
 - **Koreksi slide (Greedy Bag 1, Contoh 8 integer knapsack):** vektor optimal yang tertulis di slide, X = (0,1,1,0,0,0), hanya memberi bobot 95 dan profit 53 — tidak cocok dengan bobot 100 dan profit 55 yang tertulis. Brute force membuktikan optimum yang benar adalah X = (0,1,1,0,0,1) (objek 2, 3, dan 6): bobot 50+45+5 = 100, profit 35+18+2 = 55. Catatan ini juga ada di output demo `knapsack_integer.py`.
 - **Tidak diimplementasikan karena isinya tidak ada di PDF:** Soal Latihan 3 (Greedy Bagian 2) dan Soal UTS 2019 (Brute Force Bagian 2) — di file PDF hanya ada judulnya tanpa isi soal.
-- **Hanya disebutkan namanya di slide tanpa pembahasan/pseudocode**, sehingga tidak diimplementasikan: kode Huffman, pecahan Mesir (Egyptian fraction), mergesort, quicksort, closest pair versi D&C, convex hull, perkalian matriks dan bilangan bulat besar versi D&C, serta teka-teki Crossword, Kakurasu, Futoshiki, dan Kakuro.
+- **Hanya disebutkan namanya di slide tanpa pembahasan/pseudocode**, sehingga tidak diimplementasikan: kode Huffman, pecahan Mesir (Egyptian fraction), mergesort, quicksort, closest pair versi D&C, convex hull, perkalian bilangan bulat besar versi D&C, serta teka-teki Crossword, Kakurasu, Futoshiki, dan Kakuro.
 - `serangan_kunci.py` hanya menghitung besar ruang kunci DES (2^56) dan estimasi waktunya — serangan exhaustive key search yang sebenarnya tidak mungkin dijalankan.
 - `dictionary_attack_zip.py` mengikuti kode contoh di slide (mencoba password dari wordlist ke file ZIP). Demo-nya membuat ZIP uji dan wordlist kecil sendiri, lalu menemukan password uji tersebut.
 
